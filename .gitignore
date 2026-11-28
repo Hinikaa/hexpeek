@@ -1,3 +1,6 @@
 hexpeek
 test_hexdump
 *.o
+*.d
+*.out
+.DS_Store

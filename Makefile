@@ -1,5 +1,9 @@
-CXX ?= g++
-CXXFLAGS = -std=c++17 -O2 -Wall -Wextra
+CXX      ?= g++
+CXXFLAGS  = -std=c++17 -O2 -Wall -Wextra -Wpedantic
+PREFIX   ?= /usr/local
+BINDIR   := $(DESTDIR)$(PREFIX)/bin
+
+all: hexpeek
 
 hexpeek: main.cpp hexdump.cpp hexdump.h
 	$(CXX) $(CXXFLAGS) -o hexpeek main.cpp hexdump.cpp
@@ -7,10 +11,15 @@ hexpeek: main.cpp hexdump.cpp hexdump.h
 test_hexdump: test_hexdump.cpp hexdump.cpp hexdump.h
 	$(CXX) $(CXXFLAGS) -o test_hexdump test_hexdump.cpp hexdump.cpp
 
-test: test_hexdump
+test: hexpeek test_hexdump
 	./test_hexdump
+	bash tests/cli_test.sh
+
+install: hexpeek
+	install -d $(BINDIR)
+	install -m 755 hexpeek $(BINDIR)/hexpeek
 
 clean:
-	rm -f hexpeek test_hexdump
+	rm -f hexpeek test_hexdump *.o
 
-.PHONY: test clean
+.PHONY: all test install clean
